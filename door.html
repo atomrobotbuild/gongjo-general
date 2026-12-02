@@ -1,3 +1,6 @@
+
+door.html
+100%
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,6 +10,7 @@
 body{font-family:sans-serif;max-width:640px;margin:0 auto;padding:12px;background:#f4f6f8}
 input,textarea{width:100%;box-sizing:border-box;padding:9px;font-size:1em;margin-top:8px;border:1px solid #bbb;border-radius:4px}
 button{margin-top:8px;padding:10px 12px;font-size:1em;border:0;border-radius:4px;background:#6d4c41;color:#fff}
+.lb{display:inline-block;margin-top:8px;padding:10px 12px;font-size:1em;border-radius:4px;background:#6d4c41;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bb{display:block;width:100%;text-align:left;padding:16px;font-size:1.1em;background:#fff;color:#4e342e;border:2px solid #6d4c41}
 .bb.bk{background:#546e7a;color:#fff;border-color:#546e7a}
 .tabs{display:flex;margin-top:10px}.tabs button{flex:1;margin:0;border-radius:0;background:#a1887f}.tabs button.on{background:#6d4c41}
@@ -19,18 +23,19 @@ pre{white-space:pre-wrap;font-family:inherit;line-height:1.6;margin:0}
 <h2>도어 설비 일지</h2>
 <div id="nav"></div>
 <div id="main" style="display:none">
-<div class="tabs"><button id="t1" class="on" onclick="tab(1)">이미지</button><button id="t2" onclick="tab(2)">스펙</button><button id="t3" onclick="tab(3)">기록</button></div>
-<div class="p" id="p1" style="display:block">
+<div class="tabs"><button id="t2" class="on" onclick="tab(2)">스펙</button><button id="t1" onclick="tab(1)">이미지</button><button id="t3" onclick="tab(3)">기록</button></div>
+<div class="p" id="p2" style="display:block"><pre id="spec"></pre></div>
+<div class="p" id="p1">
 <input id="cap" placeholder="사진 설명 (선택) 예) 도어클로저, 손상 부위">
-<button onclick="$('cp').click()">사진 촬영</button>
-<button style="background:#6a1b9a" onclick="$('cv').click()">동영상 촬영</button>
-<button style="background:#2e7d32" onclick="$('ga').click()">앨범</button>
-<input type="file" id="cp" accept="image/*" capture="environment" hidden onchange="add(this)">
-<input type="file" id="cv" accept="video/*" capture="environment" hidden onchange="add(this)">
+<label class="lb" for="cp" onclick="dbg('버튼 눌림 → 선택 창 대기 중')">사진 촬영</label>
+<label class="lb" style="background:#6a1b9a" for="cv" onclick="dbg('버튼 눌림 → 선택 창 대기 중')">동영상 촬영</label>
+<label class="lb" style="background:#2e7d32" for="ga" onclick="dbg('버튼 눌림 → 선택 창 대기 중')">앨범</label>
+<input type="file" id="cp" accept="image/*" hidden onchange="add(this)">
+<input type="file" id="cv" accept="video/*" hidden onchange="add(this)">
 <input type="file" id="ga" accept="image/*,video/*" hidden onchange="add(this)">
+<div id="ss" style="margin-top:6px;font-size:.85em;color:#555"></div>
 <div class="g" id="g"></div>
 </div>
-<div class="p" id="p2"><pre id="spec"></pre></div>
 <div class="p" id="p3">
 <input type="date" id="dt">
 <textarea id="sy" rows="3" placeholder="관찰한 문제 (증상, 상태)"></textarea>
@@ -67,7 +72,7 @@ pre{white-space:pre-wrap;font-family:inherit;line-height:1.6;margin:0}
 
 <script>
 var $=function(i){return document.getElementById(i)};
-var RP="drec:",TT="도어 설비 일지";
+var RP="drec:",TT="도어 설비 일지",FD="도어 이미지";
 /* 도어 스케줄(A600): 위치, 도어타입, W, H, HEAD, JAMB, SILL, 수량, H/W SET */
 var C=[
 ["계단실1","FSD 01",1050,2100,"H01","J01","S17",1,"A"],
@@ -137,7 +142,7 @@ R.forEach(function(f){
     return [r[0]+" ("+r[1]+")",s];
   });
 });
-var db,urls=[],eq="",cat="";
+var db,urls=[],eq="",cat="",OD=null;
 function tab(n){[1,2,3].forEach(function(i){$("p"+i).style.display=i==n?"block":"none";$("t"+i).className=i==n?"on":""})}
 $("dt").value=new Date().toISOString().slice(0,10);
 function R2(){
@@ -145,23 +150,76 @@ function R2(){
   function mk(t,f,c){var b=document.createElement("button");b.className="bb "+(c||"");b.style.marginTop="8px";b.textContent=t;b.onclick=f;nav.appendChild(b)}
   function hd(t,cur){var h=document.createElement("div");h.textContent=t;h.style.cssText=cur?"background:#6d4c41;color:#fff;padding:10px;border-radius:6px;margin-top:8px":"margin-top:10px;font-weight:bold";nav.appendChild(h)}
   if(eq){hd(eq,1);mk("문 바꾸기",function(){eq="";cat="";R2()},"bk");$("main").style.display="block"}
-  else if(!cat){hd("1단계: 층을 누르세요 (v1)");Object.keys(D).forEach(function(k){mk(k,function(){cat=k;R2()})});$("main").style.display="none"}
+  else if(!cat){hd("1단계: 층을 누르세요 (v2)");Object.keys(D).forEach(function(k){mk(k,function(){cat=k;R2()})});$("main").style.display="none"}
   else{hd(cat+" - 문(위치)을 누르세요");D[cat].forEach(function(x,i){mk(x[0],function(){go(cat,i)})});mk("← 층으로 돌아가기",function(){cat="";R2()},"bk");$("main").style.display="none"}
 }
-function go(k,i){cat=k;eq=k+" > "+D[k][i][0];$("spec").textContent=D[k][i][1];tab(1);R2();media();recs();window.scrollTo(0,0)}
+function go(k,i){cat=k;eq=k+" > "+D[k][i][0];$("spec").textContent=D[k][i][1];tab(2);R2();media();recs();window.scrollTo(0,0)}
 R2();
+
+/* ---- 사진 파일 저장: 기기 디스크의 "도어 이미지" 폴더 (OPFS) ---- */
+async function dir(){
+  if(!OD){var root=await navigator.storage.getDirectory();OD=await root.getDirectoryHandle(FD,{create:true})}
+  return OD;
+}
+function extOf(t){return t=="image/jpeg"?"jpg":(t.split("/")[1]||"bin").replace("quicktime","mov")}
+/* 파일로 저장 성공하면 r.fn 설정 + r.blob 제거. 실패하면 r.blob 유지(IndexedDB에 저장) */
+async function store(r){
+  try{
+    var fn=Date.now()+"_"+Math.random().toString(36).slice(2,7)+"."+extOf(r.type);
+    var d=await dir(),h=await d.getFileHandle(fn,{create:true}),w=await h.createWritable();
+    await w.write(r.blob);await w.close();
+    r.size=r.blob.size;r.fn=fn;delete r.blob;
+  }catch(e){}
+}
+async function getBlob(r){
+  if(r.blob)return r.blob;
+  var d=await dir(),h=await d.getFileHandle(r.fn),f=await h.getFile();
+  return new Blob([f],{type:r.type});
+}
+function sz(r){return r.blob?r.blob.size:(r.size||0)}
+function rmFile(r){if(r.fn)dir().then(function(d){return d.removeEntry(r.fn)}).catch(function(){})}
+function where(){
+  var s=$("ss");
+  if(!(navigator.storage&&navigator.storage.getDirectory)){s.textContent="저장 위치: 브라우저 임시 저장소 (이 브라우저는 폴더 저장 미지원)";return}
+  var p=navigator.storage.persist?navigator.storage.persist():Promise.resolve(false);
+  p.then(function(ok){s.textContent="저장 위치: 기기 디스크의 '"+FD+"' 폴더"+(ok?" (삭제 방지 설정됨)":"")}).catch(function(){});
+}
+where();
 
 try{
   var rq=indexedDB.open("door-db",1);
   rq.onupgradeneeded=function(){rq.result.createObjectStore("media",{keyPath:"id",autoIncrement:true})};
-  rq.onsuccess=function(){db=rq.result;media()};
+  rq.onsuccess=function(){db=rq.result;migrate()};
 }catch(e){}
-function put(r,cb){var t=db.transaction("media","readwrite");t.objectStore("media").add(r);t.oncomplete=cb;t.onerror=function(){alert("저장 실패 (공간 부족 가능)")}}
+/* 예전에 IndexedDB에 직접 넣은 사진·동영상을 폴더로 옮김 */
+function migrate(){
+  var q=db.transaction("media").objectStore("media").getAll();
+  q.onsuccess=function(){
+    var old=q.result.filter(function(r){return r.blob});
+    (function nx(i){
+      if(i>=old.length){media();return}
+      var r=old[i];
+      store(r).then(function(){
+        if(!r.fn){nx(i+1);return}
+        var t=db.transaction("media","readwrite");t.objectStore("media").put(r);
+        t.oncomplete=function(){nx(i+1)};t.onerror=function(){nx(i+1)};
+      }).catch(function(){nx(i+1)});
+    })(0);
+  };
+  q.onerror=media;
+}
+function put(r,cb){
+  store(r).then(function(){
+    var t=db.transaction("media","readwrite");t.objectStore("media").add(r);
+    t.oncomplete=cb;t.onerror=function(){alert("저장 실패 (공간 부족 가능)")};
+  });
+}
+function dbg(t){$("ss").textContent=t}
 function add(inp){
-  var f=inp.files[0];inp.value="";if(!f)return;
+  var f=inp.files[0];inp.value="";if(!f)return;dbg("파일 받음: "+(f.name||"")+" ("+Math.round(f.size/1024)+"KB), 저장 중...");
   if(!eq){alert("층과 문을 먼저 선택하세요");return}
   var r={eq:eq,cap:$("cap").value,date:new Date().toISOString().slice(0,10)};
-  function ok(){$("cap").value="";media()}
+  function ok(){$("cap").value="";dbg("저장 완료");media()}
   function raw(){r.blob=f;r.type=f.type;put(r,ok)}
   if(f.type.indexOf("video")===0){raw();return}
   var u=URL.createObjectURL(f),im=new Image();
@@ -176,19 +234,26 @@ function media(){
   urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];
   var b=$("g");b.innerHTML="";
   if(!eq||!db)return;
-  var q=db.transaction("media").objectStore("media").getAll();
+  var cur=eq,q=db.transaction("media").objectStore("media").getAll();
   q.onsuccess=function(){
-    var a=q.result.filter(function(r){return r.eq==eq}).sort(function(x,y){return y.id-x.id});
+    var a=q.result.filter(function(r){return r.eq==cur}).sort(function(x,y){return y.id-x.id});
     if(!a.length){b.textContent="이 문의 사진·동영상이 없습니다.";return}
-    a.forEach(function(r){
-      var u=URL.createObjectURL(r.blob);urls.push(u);
-      var d=document.createElement("div"),v=r.type.indexOf("video")===0,m=document.createElement(v?"video":"img");
-      if(v){m.controls=true;m.preload="metadata";m.playsInline=true}
-      m.src=u;d.appendChild(m);
-      var s=document.createElement("small");s.textContent=r.date+" "+r.cap;d.appendChild(s);
-      var x=document.createElement("button");x.className="d";x.textContent="삭제";
-      x.onclick=function(){if(confirm("삭제할까요?")){var t=db.transaction("media","readwrite");t.objectStore("media").delete(r.id);t.oncomplete=media}};
-      d.appendChild(x);b.appendChild(d);
+    Promise.all(a.map(function(r){return getBlob(r).catch(function(){return null})})).then(function(bl){
+      if(cur!=eq)return;
+      b.innerHTML="";
+      a.forEach(function(r,i){
+        var d=document.createElement("div"),v=r.type.indexOf("video")===0;
+        if(bl[i]){
+          var u=URL.createObjectURL(bl[i]);urls.push(u);
+          var m=document.createElement(v?"video":"img");
+          if(v){m.controls=true;m.preload="metadata";m.playsInline=true}
+          m.src=u;d.appendChild(m);
+        }else{d.appendChild(document.createTextNode("(파일을 읽을 수 없음)"))}
+        var s=document.createElement("small");s.textContent=r.date+" "+r.cap;d.appendChild(s);
+        var x=document.createElement("button");x.className="d";x.textContent="삭제";
+        x.onclick=function(){if(confirm("삭제할까요?")){var t=db.transaction("media","readwrite");t.objectStore("media").delete(r.id);t.oncomplete=function(){rmFile(r);media()}}};
+        d.appendChild(x);b.appendChild(d);
+      });
     });
   };
 }
@@ -242,15 +307,15 @@ function backup(all){
   var q=db.transaction("media").objectStore("media").getAll();
   q.onsuccess=function(){
     var m=q.result.filter(function(r){return all||r.eq==eq}).sort(function(x,y){return x.id-y.id}),set={},tot=0;
-    m.forEach(function(r){set[r.eq]=1;tot+=r.blob.size});
+    m.forEach(function(r){set[r.eq]=1;tot+=sz(r)});
     if(all){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(RP)===0)set[k.slice(RP.length)]=1}}
     else set[eq]=1;
     if(tot>500*1024*1024&&!confirm("용량이 큽니다(약 "+Math.round(tot/1048576)+"MB). 층별로 나눠 백업하는 것을 권합니다. 계속할까요?")){$("bs").textContent="";return}
-    Promise.all(m.map(function(r){return r.blob.arrayBuffer()})).then(function(bufs){
+    Promise.all(m.map(function(r){return getBlob(r).then(function(b){return b.arrayBuffer()})})).then(function(bufs){
       var files=[],enc=new TextEncoder(),cnt={};
       m.forEach(function(r,i){
         cnt[r.eq]=(cnt[r.eq]||0)+1;
-        var ext=r.type=="image/jpeg"?"jpg":(r.type.split("/")[1]||"bin").replace("quicktime","mov");
+        var ext=extOf(r.type);
         files.push({name:pth(r.eq)+"/"+r.date+"_"+String(cnt[r.eq]).padStart(2,"0")+(r.cap?"_"+cl(r.cap):"")+"."+ext,data:new Uint8Array(bufs[i])});
       });
       Object.keys(set).forEach(function(e){
@@ -281,11 +346,11 @@ function report(all){
     var m=sel.filter(function(r){return vid||r.type.indexOf("video")!==0}).sort(function(x,y){return x.id-y.id});
     var nv=sel.filter(function(r){return r.type.indexOf("video")===0}).length;
     var set={},tot=0;
-    m.forEach(function(r){set[r.eq]=1;tot+=r.blob.size});
+    m.forEach(function(r){set[r.eq]=1;tot+=sz(r)});
     if(all){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(RP)===0)set[k.slice(RP.length)]=1}}
     else set[eq]=1;
     if(tot>80*1024*1024&&!confirm("용량이 큽니다(약 "+Math.round(tot/1048576)+"MB). 계속할까요?")){$("rs").textContent="";return}
-    Promise.all(m.map(function(r){return b2u(r.blob)})).then(function(us){
+    Promise.all(m.map(function(r){return getBlob(r).then(b2u)})).then(function(us){
       var h='<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+he(TT)+'</title><style>body{font-family:sans-serif;max-width:720px;margin:0 auto;padding:12px;background:#f4f6f8}h1{font-size:1.3em}section{background:#fff;border-radius:8px;padding:12px;margin:12px 0}h2{font-size:1.1em;margin:0 0 6px}pre{white-space:pre-wrap;font-family:inherit;margin:6px 0}.g{display:flex;flex-wrap:wrap;gap:8px}.g div{width:48%}.g img,.g video{width:100%;border-radius:6px}.g small{display:block}</style></head><body><h1>'+he(TT)+' 보고서</h1><p>작성일 '+new Date().toISOString().slice(0,10)+'</p>';
       Object.keys(set).sort().forEach(function(e){
         h+='<section><h2>'+he(e)+'</h2>';
@@ -341,7 +406,7 @@ function restore(inp){
     var q=db.transaction("media").objectStore("media").getAll();
     q.onsuccess=function(){
       var have={},add2=[],dup=0,unk=0,recN=0;
-      q.result.forEach(function(r){have[r.eq+"|"+r.date+"|"+r.blob.size]=1});
+      q.result.forEach(function(r){have[r.eq+"|"+r.date+"|"+sz(r)]=1});
       files.forEach(function(fl){
         var p=fl.name.split("/");if(p.length<3)return;
         var e=map[p.slice(0,2).join("/")];
@@ -377,10 +442,12 @@ function restore(inp){
         media();recs();
       }
       if(!add2.length){done();return}
-      var t=db.transaction("media","readwrite"),s=t.objectStore("media");
-      add2.forEach(function(r){s.add(r)});
-      t.oncomplete=done;
-      t.onerror=function(){$("rt").textContent="저장 실패: 저장 공간이 부족할 수 있습니다"};
+      Promise.all(add2.map(store)).then(function(){
+        var t=db.transaction("media","readwrite"),s=t.objectStore("media");
+        add2.forEach(function(r){s.add(r)});
+        t.oncomplete=done;
+        t.onerror=function(){$("rt").textContent="저장 실패: 저장 공간이 부족할 수 있습니다"};
+      });
     };
   }).catch(function(){$("rt").textContent="실패: 이 앱에서 만든 백업 zip 파일이 아닙니다."});
 }
