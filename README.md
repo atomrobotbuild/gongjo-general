@@ -79,4 +79,4 @@ AHU 코일은 동파 위험에 노출되어있으며, 적절한 동파 방지 �
 동파방지 기능의 종류와 운용은 기본적으로 AHU 설비의 지침서에 수록된 내용을 엄격히 지켜야 하며, 다음은 요약 내용이다.
 
 - 사이트: https://atomrobotbuild.github.io/gongjo-general/
-- 스마트폰 크롬에서 열고, 메뉴(⋮) → **홈 화면에 추가**를 해 두면 앱처럼 쓸 수 있습니다. https://26atelier.tistory.com/457
+- 스마트폰 크롬에서 열고, 메뉴(⋮) → **홈 화면에 추가**를 해 두면 앱처럼 쓸 수 있습니다. https://26atelier.tistory.com/457       https://e6-studio.netlify.app/
